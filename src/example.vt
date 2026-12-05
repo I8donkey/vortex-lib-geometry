@@ -1,0 +1,12 @@
+import main;
+
+print(main.dist(0.0, 0.0, 3.0, 4.0));
+print(main.triangle_area(0.0, 0.0, 4.0, 0.0, 0.0, 3.0));
+
+auto square = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+print(main.polygon_area(square));
+print(main.polygon_perimeter(square));
+print(main.point_in_polygon(0.5, 0.5, square));
+
+print(main.circle_area(1.0));
+print(main.circle_circumference(1.0));

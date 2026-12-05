@@ -1,0 +1,130 @@
+import math;
+
+def dist(x1, y1, x2, y2) {
+    return math.hypot(x2 - x1, y2 - y1);
+}
+
+def dist_sq(x1, y1, x2, y2) {
+    double dx = x2 - x1;
+    double dy = y2 - y1;
+    return dx * dx + dy * dy;
+}
+
+def orientation(ax, ay, bx, by, cx, cy) {
+    double v = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (v > 0.000000000001) { return 1; }
+    if (v < -0.000000000001) { return -1; }
+    return 0;
+}
+
+def on_segment(ax, ay, bx, by, px, py) {
+    if (orientation(ax, ay, bx, by, px, py) != 0) { return false; }
+    if (px < math.min(ax, bx) || px > math.max(ax, bx)) { return false; }
+    if (py < math.min(ay, by) || py > math.max(ay, by)) { return false; }
+    return true;
+}
+
+def segments_intersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    int o1 = orientation(ax, ay, bx, by, cx, cy);
+    int o2 = orientation(ax, ay, bx, by, dx, dy);
+    int o3 = orientation(cx, cy, dx, dy, ax, ay);
+    int o4 = orientation(cx, cy, dx, dy, bx, by);
+    if (o1 != o2 && o3 != o4) { return true; }
+    if (o1 == 0 && on_segment(ax, ay, bx, by, cx, cy)) { return true; }
+    if (o2 == 0 && on_segment(ax, ay, bx, by, dx, dy)) { return true; }
+    if (o3 == 0 && on_segment(cx, cy, dx, dy, ax, ay)) { return true; }
+    if (o4 == 0 && on_segment(cx, cy, dx, dy, bx, by)) { return true; }
+    return false;
+}
+
+def point_segment_distance(px, py, ax, ay, bx, by) {
+    double dx = bx - ax;
+    double dy = by - ay;
+    double l2 = dx * dx + dy * dy;
+    if (l2 == 0.0) {
+        return math.hypot(px - ax, py - ay);
+    }
+    double t = ((px - ax) * dx + (py - ay) * dy) / l2;
+    if (t < 0.0) { t = 0.0; }
+    if (t > 1.0) { t = 1.0; }
+    double cx = ax + t * dx;
+    double cy = ay + t * dy;
+    return math.hypot(px - cx, py - cy);
+}
+
+def triangle_area(x1, y1, x2, y2, x3, y3) {
+    double v = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1);
+    return math.abs(v) / 2.0;
+}
+
+def polygon_area(pts) {
+    long n = len(pts);
+    if (n < 3) {
+        raise ValueError("Geometry: polygon needs at least three points");
+    }
+    double s = 0.0;
+    long i = 0;
+    while (i < n) {
+        long j = (i + 1) % n;
+        double xi = pts[int(i)][0];
+        double yi = pts[int(i)][1];
+        double xj = pts[int(j)][0];
+        double yj = pts[int(j)][1];
+        s = s + xi * yj - xj * yi;
+        i = i + 1;
+    }
+    return math.abs(s) / 2.0;
+}
+
+def polygon_perimeter(pts) {
+    long n = len(pts);
+    if (n < 2) {
+        raise ValueError("Geometry: polygon needs at least two points");
+    }
+    double s = 0.0;
+    long i = 0;
+    while (i < n) {
+        long j = (i + 1) % n;
+        s = s + dist(pts[int(i)][0], pts[int(i)][1],
+                     pts[int(j)][0], pts[int(j)][1]);
+        i = i + 1;
+    }
+    return s;
+}
+
+def point_in_polygon(px, py, pts) {
+    long n = len(pts);
+    if (n < 3) {
+        raise ValueError("Geometry: polygon needs at least three points");
+    }
+    bool inside = false;
+    long i = 0;
+    long j = n - 1;
+    while (i < n) {
+        double xi = pts[int(i)][0];
+        double yi = pts[int(i)][1];
+        double xj = pts[int(j)][0];
+        double yj = pts[int(j)][1];
+        if ((yi > py) != (yj > py)) {
+            double xint = (xj - xi) * (py - yi) / (yj - yi) + xi;
+            if (px < xint) { inside = !inside; }
+        }
+        j = i;
+        i = i + 1;
+    }
+    return inside;
+}
+
+def circle_area(r) {
+    if (r < 0.0) {
+        raise ValueError("Geometry: radius must be non-negative");
+    }
+    return math.pi * r * r;
+}
+
+def circle_circumference(r) {
+    if (r < 0.0) {
+        raise ValueError("Geometry: radius must be non-negative");
+    }
+    return 2.0 * math.pi * r;
+}
